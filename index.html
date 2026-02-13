@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Carbon Auditor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Landing Section */
+        .landing {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .landing h1 {
+            font-size: 3em;
+            color: #2c5364;
+            margin-bottom: 10px;
+        }
+
+        .landing .subtitle {
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .landing .explanation {
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-secondary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-action {
+            background: #e74c3c;
+            color: white;
+            font-size: 0.95em;
+            padding: 10px 20px;
+        }
+
+        .btn-action:hover {
+            background: #c0392b;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .section h2 {
+            color: #2c5364;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #27ae60;
+        }
+
+        /* Region Selector */
+        .region-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .region-btn {
+            padding: 12px 25px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .region-btn.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .region-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .stat-card.red {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        /* File List */
+        .file-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .file-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-item:hover {
+            background: #f8f9fa;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #2c5364;
+        }
+
+        .file-meta {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .file-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge-duplicate {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .badge-obsolete {
+            background: #f39c12;
+            color: white;
+        }
+
+        .badge-trivial {
+            background: #95a5a6;
+            color: white;
+        }
+
+        /* Action Simulation */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .comparison-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .comparison-card.before {
+            background: #ffe5e5;
+            border: 2px solid #e74c3c;
+        }
+
+        .comparison-card.after {
+            background: #e8f8f5;
+            border: 2px solid #27ae60;
+        }
+
+        .comparison-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .savings {
+            background: #d5f4e6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .savings-value {
+            font-size: 2.5em;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* Technical Section */
+        .tech-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .tech-content h3 {
+            color: #2c5364;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .tech-content p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .formula {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .region-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .region-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .region-card h4 {
+            color: #2c5364;
+            margin-bottom: 10px;
+        }
+
+        .region-card p {
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .landing h1 {
+                font-size: 2em;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Landing Section -->
+        <div class="landing" id="landingSection">
+            <h1>Digital Carbon Auditor</h1>
+            <p class="subtitle">Region-aware carbon footprint of digital storage</p>
+            <p class="explanation">
+                Every file stored consumes energy. That energy produces carbon emissions depending on 
+                where and how the data is stored. Discover the hidden environmental cost of your digital footprint.
+            </p>
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    Upload Files
+                </button>
+                <button class="btn btn-secondary" onclick="loadSampleDataset()">
+                    Load Sample Dataset
+                </button>
+            </div>
+            <input type="file" id="fileInput" multiple onchange="handleFileUpload(event)">
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Region Selector Section -->
+            <div class="section">
+                <h2>Select Region</h2>
+                <p style="margin-bottom: 15px;">Different regions have different grid carbon intensities and data center efficiencies. See how your carbon footprint changes based on location.</p>
+                <div class="region-selector" id="regionSelector"></div>
+                
+                <div class="region-details" id="regionDetails"></div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="section">
+                <h2>Carbon Impact Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalStorage">0</div>
+                        <div class="stat-label">Total Storage (GB)</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="wastePercentage">0%</div>
+                        <div class="stat-label">Waste Data</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-value" id="totalEmissions">0</div>
+                        <div class="stat-label">Annual CO₂ (kg)</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-value" id="fileCount">0</div>
+                        <div class="stat-label">Total Files</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #2c5364;">Storage by File Type</h3>
+                        <div class="chart-container">
+                            <canvas id="storageChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #2c5364;">Emissions by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="emissionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Storage Analysis Section -->
+            <div class="section">
+                <h2>Storage Analysis</h2>
+                <div class="stats-grid">
+                    <div class="stat-card red">
+                        <div class="stat-value" id="duplicateCount">0</div>
+                        <div class="stat-label">Duplicate Files</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="obsoleteCount">0</div>
+                        <div class="stat-label">Obsolete Files (>1 year)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="trivialCount">0</div>
+                        <div class="stat-label">Trivial Files (<1MB)</div>
+                    </div>
+                </div>
+
+                <div class="file-list" id="fileList"></div>
+            </div>
+
+            <!-- Action Simulation Section -->
+            <div class="section">
+                <h2>Action Simulation</h2>
+                <p style="margin-bottom: 20px;">Simulate cleanup actions to see their carbon impact. No files are actually deleted.</p>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-action" onclick="simulateAction('duplicates')">
+                        Remove Duplicates
+                    </button>
+                    <button class="btn btn-action" onclick="simulateAction('obsolete')">
+                        Archive Old Files (>1 year)
+                    </button>
+                    <button class="btn btn-action" onclick="simulateAction('all')">
+                        Clean All Waste
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetSimulation()">
+                        Reset
+                    </button>
+                </div>
+
+                <div id="comparisonSection" class="hidden">
+                    <div class="comparison-grid">
+                        <div class="comparison-card before">
+                            <h3>Before Cleanup</h3>
+                            <div class="comparison-value" id="beforeStorage">0 GB</div>
+                            <div id="beforeEmissions">0 kg CO₂/year</div>
+                        </div>
+                        <div class="comparison-card after">
+                            <h3>After Cleanup</h3>
+                            <div class="comparison-value" id="afterStorage">0 GB</div>
+                            <div id="afterEmissions">0 kg CO₂/year</div>
+                        </div>
+                    </div>
+
+                    <div class="savings">
+                        <h3>Potential Savings</h3>
+                        <div class="savings-value" id="savingsValue">0 kg CO₂/year</div>
+                        <p id="savingsEquivalent" style="margin-top: 10px; color: #555;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Transparency Section -->
+            <div class="section">
+                <h2>Technical Transparency</h2>
+                <div class="tech-content">
+                    <h3>Why Flat Carbon Calculations Are Misleading</h3>
+                    <p>
+                        Most carbon calculators use a single global average for emissions, ignoring critical 
+                        regional differences. A gigabyte stored in Sweden (renewable energy grid) has vastly 
+                        different carbon impact than the same data stored in India (coal-heavy grid).
+                    </p>
+
+                    <h3>Hidden Variables We Consider</h3>
+                    <p><strong>Grid Carbon Intensity:</strong> The amount of CO₂ produced per kWh of electricity varies dramatically by region, depending on the energy mix (coal, gas, renewables, nuclear).</p>
+                    <p><strong>Data Center Efficiency (PUE):</strong> Power Usage Effectiveness measures how efficiently a data center uses energy. Modern facilities achieve PUE of 1.1-1.2, while older centers may be 2.0 or higher.</p>
+                    <p><strong>Storage Energy Consumption:</strong> We use industry-standard estimates of energy consumption per GB per year.</p>
+
+                    <h3>Our Calculation Formula</h3>
+                    <div class="formula">
+Annual CO₂ (kg) = Storage (GB) × Energy Factor (kWh/GB/year) × Grid Carbon Intensity (kg CO₂/kWh) × PUE
+
+Where:
+- Energy Factor = 0.1 kWh/GB/year (industry estimate)
+- Grid Carbon Intensity = region-specific (see below)
+- PUE = region-specific data center efficiency
+                    </div>
+
+                    <h3>Regional Data</h3>
+                    <div class="region-details">
+                        <div class="region-card">
+                            <h4>🇮🇳 India</h4>
+                            <p><strong>Carbon Intensity:</strong> 0.71 kg CO₂/kWh</p>
+                            <p><strong>PUE:</strong> 1.8</p>
+                            <p><em>Coal-heavy grid, developing infrastructure</em></p>
+                        </div>
+                        <div class="region-card">
+                            <h4>🇺🇸 United States</h4>
+                            <p><strong>Carbon Intensity:</strong> 0.42 kg CO₂/kWh</p>
+                            <p><strong>PUE:</strong> 1.5</p>
+                            <p><em>Mixed grid, moderate efficiency</em></p>
+                        </div>
+                        <div class="region-card">
+                            <h4>🇪🇺 European Union</h4>
+                            <p><strong>Carbon Intensity:</strong> 0.30 kg CO₂/kWh</p>
+                            <p><strong>PUE:</strong> 1.3</p>
+                            <p><em>Increasing renewables, good efficiency</em></p>
+                        </div>
+                        <div class="region-card">
+                            <h4>🇸🇪 Sweden</h4>
+                            <p><strong>Carbon Intensity:</strong> 0.013 kg CO₂/kWh</p>
+                            <p><strong>PUE:</strong> 1.1</p>
+                            <p><em>Nearly 100% renewable energy</em></p>
+                        </div>
+                    </div>
+
+                    <h3>Why This Matters</h3>
+                    <p>
+                        Region-aware carbon accounting enables informed decisions about data storage location. 
+                        Moving data to low-carbon regions or improving data hygiene has measurable environmental impact. 
+                        Understanding these hidden variables is essential for meaningful carbon reduction strategies.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Regional configuration with carbon intensity and PUE
+        const REGIONS = {
+            india: {
+                name: 'India',
+                carbonIntensity: 0.71, // kg CO2 per kWh
+                pue: 1.8,
+                flag: '🇮🇳'
+            },
+            usa: {
+                name: 'United States',
+                carbonIntensity: 0.42,
+                pue: 1.5,
+                flag: '🇺🇸'
+            },
+            eu: {
+                name: 'European Union',
+                carbonIntensity: 0.30,
+                pue: 1.3,
+                flag: '🇪🇺'
+            },
+            sweden: {
+                name: 'Sweden',
+                carbonIntensity: 0.013,
+                pue: 1.1,
+                flag: '🇸🇪'
+            }
+        };
+
+        // Energy consumption constant: kWh per GB per year
+        const ENERGY_FACTOR = 0.1;
+
+        // Global state
+        let currentRegion = 'usa';
+        let filesData = [];
+        let originalFilesData = [];
+        let storageChart = null;
+        let emissionsChart = null;
+
+        // Initialize region selector
+        function initRegionSelector() {
+            const container = document.getElementById('regionSelector');
+            container.innerHTML = '';
+            
+            Object.keys(REGIONS).forEach(regionKey => {
+                const region = REGIONS[regionKey];
+                const btn = document.createElement('button');
+                btn.className = `region-btn ${regionKey === currentRegion ? 'active' : ''}`;
+                btn.textContent = `${region.flag} ${region.name}`;
+                btn.onclick = () => selectRegion(regionKey);
+                container.appendChild(btn);
+            });
+
+            updateRegionDetails();
+        }
+
+        function updateRegionDetails() {
+            const container = document.getElementById('regionDetails');
+            const region = REGIONS[currentRegion];
+            
+            container.innerHTML = `
+                <div class="region-card" style="background: #e8f8f5; border-color: #27ae60;">
+                    <h4>Selected: ${region.flag} ${region.name}</h4>
+                    <p><strong>Carbon Intensity:</strong> ${region.carbonIntensity} kg CO₂/kWh</p>
+                    <p><strong>PUE:</strong> ${region.pue}</p>
+                </div>
+            `;
+        }
+
+        function selectRegion(regionKey) {
+            currentRegion = regionKey;
+            
+            // Update active button
+            document.querySelectorAll('.region-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            updateRegionDetails();
+            updateDashboard();
+            updateCharts();
+        }
+
+        // Calculate carbon emissions for given storage
+        function calculateEmissions(storageGB) {
+            const region = REGIONS[currentRegion];
+            // CO2 (kg) = Storage (GB) × Energy Factor × Carbon Intensity × PUE
+            return storageGB * ENERGY_FACTOR * region.carbonIntensity * region.pue;
+        }
+
+        // File upload handler
+        function handleFileUpload(event) {
+            const files = Array.from(event.target.files);
+            filesData = files.map((file, index) => {
+                // Get file extension
+                const nameParts = file.name.split('.');
+                const extension = nameParts.length > 1 ? nameParts[nameParts.length - 1].toLowerCase() : 'unknown';
+                
+                return {
+                    id: `file-${Date.now()}-${index}`,
+                    name: file.name,
+                    size: file.size / (1024 * 1024 * 1024), // Convert to GB
+                    type: extension,
+                    category: categorizeFile(extension),
+                    lastModified: new Date(file.lastModified),
+                    hash: `${file.name}-${file.size}`, // Simple hash for duplicate detection
+                    isWaste: false,
+                    wasteType: null
+                };
+            });
+            
+            originalFilesData = JSON.parse(JSON.stringify(filesData));
+            analyzeFiles();
+            showMainContent();
+        }
+
+        // Sample dataset generator
+        function loadSampleDataset() {
+            const sampleFiles = [
+                // Documents
+                { name: 'Project_Proposal.docx', size: 0.025, type: 'docx', daysOld: 45 },
+                { name: 'Annual_Report_2023.pdf', size: 0.15, type: 'pdf', daysOld: 120 },
+                { name: 'Annual_Report_2023.pdf', size: 0.15, type: 'pdf', daysOld: 120 }, // Duplicate
+                { name: 'Meeting_Notes.txt', size: 0.0005, type: 'txt', daysOld: 500 },
+                { name: 'Budget_2024.xlsx', size: 0.012, type: 'xlsx', daysOld: 200 },
+                
+                // Images
+                { name: 'vacation_photo_001.jpg', size: 0.004, type: 'jpg', daysOld: 800 },
+                { name: 'vacation_photo_002.jpg', size: 0.0045, type: 'jpg', daysOld: 800 },
+                { name: 'screenshot_old.png', size: 0.002, type: 'png', daysOld: 600 },
+                { name: 'logo_design_v1.png', size: 0.008, type: 'png', daysOld: 90 },
+                { name: 'logo_design_v1.png', size: 0.008, type: 'png', daysOld: 90 }, // Duplicate
+                
+                // Videos
+                { name: 'presentation_recording.mp4', size: 2.5, type: 'mp4', daysOld: 400 },
+                { name: 'webinar_2023.mp4', size: 1.8, type: 'mp4', daysOld: 450 },
+                { name: 'old_training_video.avi', size: 3.2, type: 'avi', daysOld: 900 },
+                
+                // Archives
+                { name: 'backup_2022.zip', size: 5.5, type: 'zip', daysOld: 750 },
+                { name: 'old_project_archive.tar.gz', size: 4.2, type: 'tar.gz', daysOld: 820 },
+                { name: 'temp_download.zip', size: 0.0008, type: 'zip', daysOld: 30 },
+                
+                // Code
+                { name: 'app.js', size: 0.0002, type: 'js', daysOld: 60 },
+                { name: 'styles.css', size: 0.0001, type: 'css', daysOld: 60 },
+                { name: 'database_dump_old.sql', size: 0.85, type: 'sql', daysOld: 600 },
+                
+                // Misc
+                { name: 'random_download.exe', size: 0.05, type: 'exe', daysOld: 500 },
+                { name: 'temp_file.tmp', size: 0.0003, type: 'tmp', daysOld: 365 },
+            ];
+
+            filesData = sampleFiles.map((file, index) => {
+                const lastModified = new Date();
+                lastModified.setDate(lastModified.getDate() - file.daysOld);
+                
+                return {
+                    id: `sample-${index}`,
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    category: categorizeFile(file.type),
+                    lastModified: lastModified,
+                    hash: `${file.name}-${file.size}`,
+                    isWaste: false,
+                    wasteType: null
+                };
+            });
+
+            originalFilesData = JSON.parse(JSON.stringify(filesData));
+            analyzeFiles();
+            showMainContent();
+        }
+
+        // Categorize file by extension
+        function categorizeFile(extension) {
+            const categories = {
+                document: ['doc', 'docx', 'pdf', 'txt', 'rtf', 'odt', 'xlsx', 'xls', 'ppt', 'pptx'],
+                image: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp', 'ico'],
+                video: ['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv', 'webm'],
+                archive: ['zip', 'rar', '7z', 'tar', 'gz', 'tar.gz'],
+                code: ['js', 'py', 'java', 'cpp', 'c', 'html', 'css', 'php', 'sql', 'json', 'xml'],
+                other: []
+            };
+
+            for (const [category, extensions] of Object.entries(categories)) {
+                if (extensions.includes(extension)) {
+                    return category;
+                }
+            }
+            return 'other';
+        }
+
+        // Analyze files for waste (ROT data)
+        function analyzeFiles() {
+            const oneYearAgo = new Date();
+            oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+            // Find duplicates by hash
+            const hashMap = {};
+            filesData.forEach(file => {
+                if (!hashMap[file.hash]) {
+                    hashMap[file.hash] = [];
+                }
+                hashMap[file.hash].push(file);
+            });
+
+            // Mark duplicates, obsolete, and trivial files
+            filesData.forEach(file => {
+                file.isWaste = false;
+                file.wasteType = null;
+
+                // Check for duplicates (keep first occurrence)
+                if (hashMap[file.hash].length > 1 && hashMap[file.hash][0].id !== file.id) {
+                    file.isWaste = true;
+                    file.wasteType = 'duplicate';
+                }
+                // Check for obsolete (>1 year old)
+                else if (file.lastModified < oneYearAgo) {
+                    file.isWaste = true;
+                    file.wasteType = 'obsolete';
+                }
+                // Check for trivial (<1MB but numerous)
+                else if (file.size < 0.001) {
+                    file.isWaste = true;
+                    file.wasteType = 'trivial';
+                }
+            });
+        }
+
+        // Show main content and hide landing
+        function showMainContent() {
+            document.getElementById('landingSection').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            initRegionSelector();
+            updateDashboard();
+            updateFileList();
+            initCharts();
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            const totalStorage = filesData.reduce((sum, file) => sum + file.size, 0);
+            const wasteFiles = filesData.filter(f => f.isWaste);
+            const wasteStorage = wasteFiles.reduce((sum, file) => sum + file.size, 0);
+            const wastePercentage = totalStorage > 0 ? (wasteStorage / totalStorage * 100) : 0;
+            
+            const totalEmissions = calculateEmissions(totalStorage);
+            
+            const duplicates = filesData.filter(f => f.wasteType === 'duplicate').length;
+            const obsolete = filesData.filter(f => f.wasteType === 'obsolete').length;
+            const trivial = filesData.filter(f => f.wasteType === 'trivial').length;
+
+            document.getElementById('totalStorage').textContent = totalStorage.toFixed(2);
+            document.getElementById('wastePercentage').textContent = wastePercentage.toFixed(1) + '%';
+            document.getElementById('totalEmissions').textContent = totalEmissions.toFixed(3);
+            document.getElementById('fileCount').textContent = filesData.length;
+            
+            document.getElementById('duplicateCount').textContent = duplicates;
+            document.getElementById('obsoleteCount').textContent = obsolete;
+            document.getElementById('trivialCount').textContent = trivial;
+        }
+
+        // Update file list display
+        function updateFileList() {
+            const container = document.getElementById('fileList');
+            container.innerHTML = '';
+
+            if (filesData.length === 0) {
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No files loaded</div>';
+                return;
+            }
+
+            filesData.forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                
+                const daysSince = Math.floor((new Date() - file.lastModified) / (1000 * 60 * 60 * 24));
+                const emissions = calculateEmissions(file.size);
+                
+                let badge = '';
+                if (file.wasteType === 'duplicate') {
+                    badge = '<span class="file-badge badge-duplicate">DUPLICATE</span>';
+                } else if (file.wasteType === 'obsolete') {
+                    badge = '<span class="file-badge badge-obsolete">OBSOLETE</span>';
+                } else if (file.wasteType === 'trivial') {
+                    badge = '<span class="file-badge badge-trivial">TRIVIAL</span>';
+                }
+                
+                item.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-meta">
+                            ${(file.size * 1024).toFixed(2)} MB • ${file.category} • 
+                            Last modified ${daysSince} days ago • 
+                            ${emissions.toFixed(4)} kg CO₂/year
+                        </div>
+                    </div>
+                    ${badge}
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Storage by file type chart
+            const storageCtx = document.getElementById('storageChart').getContext('2d');
+            const storageByCategory = {};
+            
+            filesData.forEach(file => {
+                if (!storageByCategory[file.category]) {
+                    storageByCategory[file.category] = 0;
+                }
+                storageByCategory[file.category] += file.size;
+            });
+
+            if (storageChart) {
+                storageChart.destroy();
+            }
+
+            storageChart = new Chart(storageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(storageByCategory),
+                    datasets: [{
+                        data: Object.values(storageByCategory),
+                        backgroundColor: [
+                            '#3498db',
+                            '#e74c3c',
+                            '#f39c12',
+                            '#27ae60',
+                            '#9b59b6',
+                            '#95a5a6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed.toFixed(3) + ' GB';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Emissions by category chart
+            const emissionsCtx = document.getElementById('emissionsChart').getContext('2d');
+            const emissionsByCategory = {};
+            
+            filesData.forEach(file => {
+                if (!emissionsByCategory[file.category]) {
+                    emissionsByCategory[file.category] = 0;
+                }
+                emissionsByCategory[file.category] += calculateEmissions(file.size);
+            });
+
+            if (emissionsChart) {
+                emissionsChart.destroy();
+            }
+
+            emissionsChart = new Chart(emissionsCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(emissionsByCategory),
+                    datasets: [{
+                        label: 'kg CO₂/year',
+                        data: Object.values(emissionsByCategory),
+                        backgroundColor: '#e74c3c'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'kg CO₂/year'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update charts when region changes
+        function updateCharts() {
+            if (emissionsChart) {
+                const emissionsByCategory = {};
+                
+                filesData.forEach(file => {
+                    if (!emissionsByCategory[file.category]) {
+                        emissionsByCategory[file.category] = 0;
+                    }
+                    emissionsByCategory[file.category] += calculateEmissions(file.size);
+                });
+
+                emissionsChart.data.datasets[0].data = Object.values(emissionsByCategory);
+                emissionsChart.update();
+            }
+        }
+
+        // Simulate cleanup actions
+        function simulateAction(actionType) {
+            const beforeStorage = filesData.reduce((sum, file) => sum + file.size, 0);
+            const beforeEmissions = calculateEmissions(beforeStorage);
+
+            let filteredFiles = [...filesData];
+
+            switch(actionType) {
+                case 'duplicates':
+                    filteredFiles = filesData.filter(f => f.wasteType !== 'duplicate');
+                    break;
+                case 'obsolete':
+                    filteredFiles = filesData.filter(f => f.wasteType !== 'obsolete');
+                    break;
+                case 'all':
+                    filteredFiles = filesData.filter(f => !f.isWaste);
+                    break;
+            }
+
+            const afterStorage = filteredFiles.reduce((sum, file) => sum + file.size, 0);
+            const afterEmissions = calculateEmissions(afterStorage);
+            const savings = beforeEmissions - afterEmissions;
+
+            // Update comparison display
+            document.getElementById('beforeStorage').textContent = beforeStorage.toFixed(2) + ' GB';
+            document.getElementById('beforeEmissions').textContent = beforeEmissions.toFixed(3) + ' kg CO₂/year';
+            document.getElementById('afterStorage').textContent = afterStorage.toFixed(2) + ' GB';
+            document.getElementById('afterEmissions').textContent = afterEmissions.toFixed(3) + ' kg CO₂/year';
+            document.getElementById('savingsValue').textContent = savings.toFixed(3) + ' kg CO₂/year';
+            
+            // Calculate equivalent
+            const kmDriven = (savings / 0.251).toFixed(1); // Average car emissions: 0.251 kg CO2 per km
+            document.getElementById('savingsEquivalent').textContent = 
+                `Equivalent to ${kmDriven} km of driving avoided`;
+
+            document.getElementById('comparisonSection').classList.remove('hidden');
+
+            // Temporarily update filesData for visualization
+            filesData = filteredFiles;
+            updateDashboard();
+            updateFileList();
+            updateCharts();
+        }
+
+        // Reset simulation
+        function resetSimulation() {
+            filesData = JSON.parse(JSON.stringify(originalFilesData));
+            document.getElementById('comparisonSection').classList.add('hidden');
+            updateDashboard();
+            updateFileList();
+            updateCharts();
+        }
+    </script>
+</body>
+</html>
